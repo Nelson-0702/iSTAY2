@@ -306,7 +306,7 @@ iSTAY_Multiple <- function (data, order.q = c(1, 2), weight = "equal", Alltime =
 #'
 #' @export
 
-iSTAY_Hier <- function (data, structure, order.q = c(1, 2), weight = "equal", bounds = "Gamma", Alltime = TRUE, start_T = NULL, end_T = NULL){
+iSTAY_Hier <- function (data, structure, order.q = c(1, 2), weight = "equal", Alltime = TRUE, start_T = NULL, end_T = NULL){
   if (Alltime == FALSE) {
     data <- data[, start_T:end_T]
   }
