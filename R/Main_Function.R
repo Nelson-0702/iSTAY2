@@ -129,7 +129,7 @@ iSTAY_Single <- function (data, order.q = c(1, 2), Alltime = TRUE, start_T = NUL
 #'
 #' @export
 
-iSTAY_Multiple <- function (data, order.q = c(1, 2), weight = "equal", bounds = "Gamma", Alltime = TRUE, start_T = NULL, end_T = NULL){
+iSTAY_Multiple <- function (data, order.q = c(1, 2), weight = "equal", Alltime = TRUE, start_T = NULL, end_T = NULL){
   NA_num <- sum(is.na(data))
   if (NA_num != 0) {
     stop("There are some NA in the data.")
@@ -198,7 +198,7 @@ iSTAY_Multiple <- function (data, order.q = c(1, 2), weight = "equal", bounds = 
           G <- exp(-sum(pool * log(pool)))
           A <- exp(-sum(ZZ[ZZ > 0] / z_plusplus * log(p_i[p_i > 0])))
           
-          if(bounds = "Gamma"){
+          if(weight == "equal"){
             value <- (A - A*(G/J))/(G - A*(G/J))
           }else{
             value <- (J - G)/(J - A)
@@ -208,7 +208,7 @@ iSTAY_Multiple <- function (data, order.q = c(1, 2), weight = "equal", bounds = 
           J <- sum((ZZ/z_plusplus)^q)^(1/(1-q))
           G <- sum((z_plusk / z_plusplus)^q) ^ (1 / (1-q))
           A <- sum(apply(ZZ, 2, function(w) (w / z_iplus)^q * ww))^(1 / (1-q))
-          if(bounds = "Gamma"){
+          if(weight == "equal"){
             value <- (A - A*(G/J))/(G - A*(G/J))
           }else{
             value <- (J - G)/(J - A)
@@ -393,7 +393,7 @@ iSTAY_Hier <- function (data, structure, order.q = c(1, 2), weight = "equal", bo
   }))
   w <- rowSums(MJ) / N
   
-  if(bounds == "Gamma"){
+  if(weight == "equal"){
     
     Max_h <- function(q) {
       if (q == 1) {
@@ -495,7 +495,7 @@ iSTAY_Hier <- function (data, structure, order.q = c(1, 2), weight = "equal", bo
     w <- rowSums(MJ) / N
     nn <- apply(MJ, 1, sum)
     
-    if(bounds == "Gamma"){
+    if(weight == "equal"){
       
       Max_d <- function(q) {
         if (q == 1) {
