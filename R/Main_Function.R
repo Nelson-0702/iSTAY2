@@ -197,10 +197,11 @@ iSTAY_Multiple <- function (data, order.q = c(1, 2), weight = "equal", Alltime =
           pool[which(pool == 0)] <- 10^(-15)
           G <- exp(-sum(pool * log(pool)))
           A <- exp(-sum(ZZ[ZZ > 0] / z_plusplus * log(p_i[p_i > 0])))
-          
+         
           if(weight == "equal"){
             value <- (A - A*(G/J))/(G - A*(G/J))
           }else{
+            J <- ifelse(J < K, J, J / M + K * (M - 1) / M)
             value <- (J - G)/(J - A)
           }
         }
@@ -208,9 +209,11 @@ iSTAY_Multiple <- function (data, order.q = c(1, 2), weight = "equal", Alltime =
           J <- sum((ZZ/z_plusplus)^q)^(1/(1-q))
           G <- sum((z_plusk / z_plusplus)^q) ^ (1 / (1-q))
           A <- sum(apply(ZZ, 2, function(w) (w / z_iplus)^q * ww))^(1 / (1-q))
+          
           if(weight == "equal"){
             value <- (A - A*(G/J))/(G - A*(G/J))
           }else{
+            J <- ifelse(J < K, J, J / M + K * (M - 1) / M)
             value <- (J - G)/(J - A)
           }
         }
@@ -457,11 +460,13 @@ iSTAY_Hier <- function (data, structure, order.q = c(1, 2), weight = "equal", Al
         A <- exp(-sum(w * apply(p, 2, function(x) sum(x[x > 0] * log(x[x > 0])))))
         WP <- t(p) * w
         J <- exp(-sum(WP[WP > 0] * log(WP[WP > 0])))
+        J <- ifelse(J > TT, 1 / NJ * J + (1 - 1 / NJ) * TT, J)
         (J - A) / (TT - 1)
       }
       else{
         A <- sum(w * apply(p, 2, function(x) sum(x[x>0]^q)))^(1 / (1 - q))
         J <- sum((w^q) * apply(p, 2, function(x) sum(x[x>0]^q)))^(1 / (1 - q))
+        J <- ifelse(J > TT, 1 / NJ * J + (1 - 1 / NJ) * TT, J)
         (J - A) / (TT - 1)
       }
     }
@@ -554,11 +559,13 @@ iSTAY_Hier <- function (data, structure, order.q = c(1, 2), weight = "equal", Al
           A <- exp(-sum((wk * (nn / nk)) * apply(p, 2, function(x) sum(x[x>0] * log(x[x>0])))))
           WP <- t(p) * (nn / nk)
           J <- exp(-sum(wk * apply(WP, 1, function(x) sum(x[x>0] * log(x[x>0])))))
+          J <- ifelse(J > TT, 1 / NJ * J + (1 - 1 / NJ) * TT, J)
           (J - A) / (TT - 1)
         }
         else{
           A <- sum((wk * (nn / nk)) * apply(p, 2, function(x) sum(x[x>0]^q)))^(1 / (1 - q))
           J <- sum((wk * (nn / nk)^q) * apply(p, 2, function(x) sum(x[x>0]^q)))^(1 / (1 - q))
+          J <- ifelse(J > TT, 1 / NJ * J + (1 - 1 / NJ) * TT, J)
           (J - A) / (TT - 1)
         }
       }
@@ -964,8 +971,7 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
     if((length(which(colnames(output)=="Dataset"))==0 ) | 
        length(which(colnames(output)=="Order_q"))==0){ 
       stop('Please put the complete output of "iSTAY_Single" or "iSTAY_Multiple" function.') }
-  }
-  else{ 
+  }else{ 
     if(length(which(colnames(output)=="Dataset"))==0 | 
        length(which(colnames(output)=="Order_q"))==0 | 
        length(which(colnames(output)=="Gamma"))==0 | 
@@ -975,11 +981,9 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
       stop('Please put the complete output of "iSTAY_Single" or "iSTAY_Multiple" function.') } 
   } 
   if(length(which(colnames(output)==x_variable))==0){ 
-    stop('The output data need to combine a column setting as x_variable.') }
-  else{ colnames(output)[which(colnames(output)==x_variable)] <- c("Xvariable") } 
+    stop('The output data need to combine a column setting as x_variable.') }else{ colnames(output)[which(colnames(output)==x_variable)] <- c("Xvariable") } 
   if(is.null(by_group)==FALSE){ if(length(which(colnames(output)==by_group))==0){ 
-    stop('The output data need to combine a column setting as by_group.') }
-    else{ colnames(output)[which(colnames(output)==by_group)] <- c("Gvariable") } } 
+    stop('The output data need to combine a column setting as by_group.') }else{ colnames(output)[which(colnames(output)==by_group)] <- c("Gvariable") } } 
   if(model=="LMM"){ 
     if(is.null(by_group)==TRUE){ 
       stop('For linear mixed model, you need to set by_group variable as random effect.') } } 
@@ -1229,15 +1233,15 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
         sign_num <- 4
         MODEL_G <- stats::lm(Gamma ~ Xvariable, subdata);     sum_gamma <- summary(MODEL_G); pred_G <- stats::predict(MODEL_G, newdata = subdata)
         MODEL_A <- stats::lm(Alpha ~ Xvariable, subdata);     sum_alpha <- summary(MODEL_A); pred_A <- stats::predict(MODEL_A, newdata = subdata)
-        MODEL_BA<- stats::lm(Beta  ~ Xvariable, subdata);     sum_beta_add <- summary(MODEL_BA); pred_BA <- stats::predict(MODEL_BA, newdata = subdata)
-        MODEL_S <- stats::lm(Synchrony ~ Xvariable, subdata); sum_syn <- summary(MODEL_S); pred_S <- stats::predict(MODEL_S, newdata = subdata)
+        MODEL_BA<- stats::lm(Beta  ~ Xvariable, subdata %>% filter(Xvariable > 0));     sum_beta_add <- summary(MODEL_BA); pred_BA <- stats::predict(MODEL_BA, newdata = subdata)
+        MODEL_S <- stats::lm(Synchrony ~ Xvariable, subdata %>% filter(Xvariable > 0)); sum_syn <- summary(MODEL_S); pred_S <- stats::predict(MODEL_S, newdata = subdata)
         
       } else {
         sign_num <- 5
         MODEL_G <- lmerTest::lmer(Gamma     ~ 1 + Xvariable + (1 + Xvariable | Gvariable), subdata); sum_gamma <- summary(MODEL_G); pred_G <- stats::predict(MODEL_G, newdata = subdata, re.form = NA)
         MODEL_A <- lmerTest::lmer(Alpha     ~ 1 + Xvariable + (1 + Xvariable | Gvariable), subdata); sum_alpha <- summary(MODEL_A); pred_A <- stats::predict(MODEL_A, newdata = subdata, re.form = NA)
-        MODEL_BA<- lmerTest::lmer(Beta      ~ 1 + Xvariable + (1 + Xvariable | Gvariable), subdata); sum_beta_add <- summary(MODEL_BA); pred_BA <- stats::predict(MODEL_BA, newdata = subdata, re.form = NA)
-        MODEL_S <- lmerTest::lmer(Synchrony ~ 1 + Xvariable + (1 + Xvariable | Gvariable), subdata); sum_syn <- summary(MODEL_S); pred_S <- stats::predict(MODEL_S, newdata = subdata, re.form = NA)
+        MODEL_BA<- lmerTest::lmer(Beta      ~ 1 + Xvariable + (1 + Xvariable | Gvariable), subdata %>% filter(Xvariable > 0)); sum_beta_add <- summary(MODEL_BA); pred_BA <- stats::predict(MODEL_BA, newdata = subdata, re.form = NA)
+        MODEL_S <- lmerTest::lmer(Synchrony ~ 1 + Xvariable + (1 + Xvariable | Gvariable), subdata %>% filter(Xvariable > 0)); sum_syn <- summary(MODEL_S); pred_S <- stats::predict(MODEL_S, newdata = subdata, re.form = NA)
         
         ran <- c()
         for (bb in rownames(stats::coef(MODEL_G)$Gvariable)) {
@@ -1404,8 +1408,7 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
       # Check if the number of unique 'Assemblage' is 4 or less 
       if (length(unique(plotdata_Stab$Gvariable)) <= 4){ 
         cbPalette <- c("#EA0000","#64A600","#0066CC","#fb8500") 
-      }
-      else{ 
+      }else{ 
         # If there are more than 4 assemblages, start with the same predefined color palette 
         # Then extend the palette by generating additional colors using the 'ggplotColors' function 
         cbPalette <- c(c("#EA0000","#64A600","#0066CC","#fb8500"), 
@@ -1419,8 +1422,7 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
         vvjust2 <- c(rep(c(-1.7,-1.7,0.1,0.1),4), 
                      rep(c(1.1,1.1,2.6,2.6),2), 
                      rep(c(-1.7,-1.7,0.1,0.1),2)) 
-      }
-      else{ 
+      }else{ 
         gnum <- length(unique(plotdata$Gvariable)) 
         if(gnum%%2==0){ 
           create <- gnum/2 
@@ -1447,6 +1449,10 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
         } 
       } 
       if(model=="LMM"){ 
+        
+        plotdata_Stab <- plotdata_Stab %>%
+          dplyr::filter(!(type %in% c("Beta", "Synchrony") & Xvariable == 0))
+        
         plotout1 <- ggplot2::ggplot() + 
           ggplot2::geom_point(data = plotdata_Stab, 
                               ggplot2::aes(x=Xvariable, y=Stability, color=Gvariable), size=2.7) + 
@@ -1484,7 +1490,11 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
           ) + 
           ggplot2::guides(linetype = ggplot2::guide_legend(keywidth = 2.5)) 
       }
-      else{ 
+      else{
+        
+        plotdata_Stab <- plotdata_Stab %>%
+          dplyr::filter(!(type %in% c("Beta", "Synchrony") & Xvariable == 0))
+        
         plotout1 <- ggplot2::ggplot() + 
           ggplot2::geom_point(data = plotdata_Stab, 
                               ggplot2::aes(x=Xvariable, y=Stability, color=Gvariable), size=2.7) + 
@@ -1513,7 +1523,11 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
       } 
       
     }
-    else{ 
+    else{
+      
+      plotdata_Stab <- plotdata_Stab %>%
+        dplyr::filter(!(type %in% c("Beta", "Synchrony") & Xvariable == 0))
+      
       plotout1 <- ggplot2::ggplot(plotdata_Stab, 
                                   ggplot2::aes(x=Xvariable, y=Stability)) + 
         ggplot2::geom_point(size=2.7) + 
@@ -1543,7 +1557,6 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
   } 
   return(plotout) 
 }
-
 
 
 
