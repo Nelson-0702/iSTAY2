@@ -344,7 +344,7 @@ iSTAY_Hier <- function (data, structure, order.q = c(1, 2), weight = "equal", Al
       data = data/rowSums(data)
       data = data[-index,] 
     }else{
-      data = data/rowSums(data))
+      data = data/rowSums(data)
     }
     
   }
