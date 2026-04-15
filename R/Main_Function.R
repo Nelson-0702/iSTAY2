@@ -227,7 +227,15 @@ iSTAY_Multiple <- function (data, order.q = c(1, 2), weight = "equal", Alltime =
     }
     
     if(weight == "equal"){
-      subdata = subdata/rowSums(subdata)
+      index = which(rowSums(subdata) == 0)
+      
+      if(length(index)>0){
+        subdata = subdata/rowSums(subdata)
+        subdata = subdata[-index,] 
+      }else{
+        subdata = subdata/rowSums(subdata)
+      }
+      
     }
     
     out <- as.matrix(sapply(order.q, function(qq) c(Stabillity_Multiple(subdata, q = qq), Synchrony(subdata, q = qq))))
@@ -249,8 +257,17 @@ iSTAY_Multiple <- function (data, order.q = c(1, 2), weight = "equal", Alltime =
           subZZ <- ZZ[, c(start_T:end_T)]
         }
         
+        
         if(weight == "equal"){
-          subZZ = subZZ/rowSums(subZZ)
+          index = which(rowSums(subZZ) == 0)
+          
+          if(length(index)>0){
+            subZZ = subZZ/rowSums(subZZ)
+            subZZ = subZZ[-index,] 
+          }else{
+            subZZ = subZZ/rowSums(subZZ)
+          }
+          
         }
         
         outout <- c(Stabillity_Multiple(subZZ, q = qq), 
@@ -318,8 +335,18 @@ iSTAY_Hier <- function (data, structure, order.q = c(1, 2), weight = "equal", Al
   }
   data <- as.matrix(data)
   
+  
+  
   if(weight == "equal"){
-    data = data/rowSums(data)
+    index = which(rowSums(data) == 0)
+    
+    if(length(index)>0){
+      data = data/rowSums(data)
+      data = data[-index,] 
+    }else{
+      data = data/rowSums(data))
+    }
+    
   }
   
   N <- sum(data)
@@ -681,7 +708,7 @@ ggiSTAY_qprofile <- function(output){
     }
     
     output$`Dataset` <- factor(output$`Dataset`,
-                                      levels = unique(output$`Dataset`))
+                               levels = unique(output$`Dataset`))
     
     plotout <- ggplot2::ggplot(
       data = output,
@@ -952,16 +979,16 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
   else{ colnames(output)[which(colnames(output)==x_variable)] <- c("Xvariable") } 
   if(is.null(by_group)==FALSE){ if(length(which(colnames(output)==by_group))==0){ 
     stop('The output data need to combine a column setting as by_group.') }
-  else{ colnames(output)[which(colnames(output)==by_group)] <- c("Gvariable") } } 
+    else{ colnames(output)[which(colnames(output)==by_group)] <- c("Gvariable") } } 
   if(model=="LMM"){ 
     if(is.null(by_group)==TRUE){ 
       stop('For linear mixed model, you need to set by_group variable as random effect.') } } 
   if(is.null(by_group)==FALSE){ output$Gvariable <- as.factor(output$Gvariable) } 
   
-
+  
   ## Single ------------------------------------------------------------------
-
-
+  
+  
   if(length(which(colnames(output)=="Stability"))!=0){ 
     
     # fit model 
@@ -1093,7 +1120,7 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
         } 
       } 
       
-
+      
       
       if (identical(model, "LMM")) {
         plotout <- ggplot2::ggplot() +
@@ -1268,7 +1295,7 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
                                    pred_A = pred_A, 
                                    pred_BA = pred_BA, 
                                    pred_S = pred_S)
-                        )
+      )
     }
     
     
@@ -1359,7 +1386,7 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
                                                   each=nrow(plotdata_text_part)
                                        ), 
                                        Gvariable = rep(plotdata_text_part$Gvariable, 4)
-                                       )
+      )
       plotdata_text_part$type <- as.factor(plotdata_text_part$type) 
       plotdata_text_part$Order_q <- as.factor(plotdata_text_part$Order_q) 
       plotdata_text_part$Gvariable <- as.factor(plotdata_text_part$Gvariable) 
@@ -1367,14 +1394,14 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
       part_fit$Order_q <- as.factor(part_fit$Order_q) 
       part_fit$type <- as.factor(part_fit$type) 
     } 
-     
+    
     tyG <- min(dplyr::filter(plotdata_Stab, type=="Gamma")$Stability, na.rm = TRUE) 
     tyA <- min(dplyr::filter(plotdata_Stab, type=="Alpha")$Stability, na.rm = TRUE) 
     tyBA <- max(dplyr::filter(plotdata_Stab, type=="Beta")$Stability, na.rm = TRUE) 
     tyS <- min(dplyr::filter(plotdata_Stab, type=="Synchrony")$Stability, na.rm = TRUE) 
     
     if(is.null(by_group)==FALSE){ 
-    # Check if the number of unique 'Assemblage' is 4 or less 
+      # Check if the number of unique 'Assemblage' is 4 or less 
       if (length(unique(plotdata_Stab$Gvariable)) <= 4){ 
         cbPalette <- c("#EA0000","#64A600","#0066CC","#fb8500") 
       }
@@ -1425,11 +1452,11 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
                               ggplot2::aes(x=Xvariable, y=Stability, color=Gvariable), size=2.7) + 
           ggplot2::geom_segment(data = part_fit, 
                                 ggplot2::aes(x=x_min, xend=x_max, 
-                           y=intercept+slope*x_min, yend=intercept+slope*x_max, 
-                           color=Gvariable)) + 
+                                             y=intercept+slope*x_min, yend=intercept+slope*x_max, 
+                                             color=Gvariable)) + 
           ggplot2::geom_line(data = plotdata_Stab, 
                              ggplot2::aes(x=Xvariable, y=pred, linetype = sign), 
-                    linewidth=1.2, color="black") + 
+                             linewidth=1.2, color="black") + 
           ggplot2::scale_linetype_manual(values=c("solid","dashed"), drop = FALSE) + 
           ggplot2::scale_color_manual(values = cbPalette) + 
           ggplot2::facet_grid(type~Order_q, scales = "free_y") + 
@@ -1439,21 +1466,21 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
           ggplot2::theme_bw() + 
           ggplot2::geom_text(data=slope_text_Stab, 
                              ggplot2::aes(x = -Inf, y = -Inf, label = slope), 
-                    x=max(plotdata_Stab$Xvariable, na.rm = TRUE), 
-                    y=rep(c(tyG, tyA, tyBA, tyS),each=2), 
-                    size=3.5, hjust=hhjust1, vjust=vvjust1
+                             x=max(plotdata_Stab$Xvariable, na.rm = TRUE), 
+                             y=rep(c(tyG, tyA, tyBA, tyS),each=2), 
+                             size=3.5, hjust=hhjust1, vjust=vvjust1
           )+ 
           ggplot2::geom_text(data=plotdata_text_part, 
                              ggplot2::aes(x = -Inf, y = -Inf, label=slope, color=Gvariable), 
-                    x=rep(max(plotdata_Stab$Xvariable, na.rm = TRUE),gnum*8), 
-                    y=rep(c(tyG, tyA, tyBA, tyS),each=gnum*2), 
-                    size=3.5, hjust=hhjust2, vjust=vvjust2, 
-                    key_glyph = ggplot2::draw_key_path) + 
+                             x=rep(max(plotdata_Stab$Xvariable, na.rm = TRUE),gnum*8), 
+                             y=rep(c(tyG, tyA, tyBA, tyS),each=gnum*2), 
+                             size=3.5, hjust=hhjust2, vjust=vvjust2, 
+                             key_glyph = ggplot2::draw_key_path) + 
           ggplot2::theme(strip.text = ggplot2::element_text(size=13), 
-                legend.title = ggplot2::element_text(size=13), 
-                legend.text = ggplot2::element_text(size=12), 
-                legend.key.size = grid::unit(0.8, 'cm'), 
-                axis.title = ggplot2::element_text(size=16)
+                         legend.title = ggplot2::element_text(size=13), 
+                         legend.text = ggplot2::element_text(size=12), 
+                         legend.key.size = grid::unit(0.8, 'cm'), 
+                         axis.title = ggplot2::element_text(size=16)
           ) + 
           ggplot2::guides(linetype = ggplot2::guide_legend(keywidth = 2.5)) 
       }
@@ -1463,7 +1490,7 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
                               ggplot2::aes(x=Xvariable, y=Stability, color=Gvariable), size=2.7) + 
           ggplot2::geom_line(data = plotdata_Stab, 
                              ggplot2::aes(x=Xvariable, y=pred, linetype = sign), 
-                    linewidth=1.2, color="black") + 
+                             linewidth=1.2, color="black") + 
           ggplot2::scale_linetype_manual(values=c("solid","dashed"), drop = FALSE) + 
           ggplot2::scale_color_manual(values = cbPalette) + 
           ggplot2::facet_grid(type~Order_q, scales = "free_y") + 
@@ -1473,14 +1500,14 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
           ggplot2::theme_bw() + 
           ggplot2::geom_text(data=slope_text_Stab, 
                              ggplot2::aes(x = -Inf, y = -Inf, label = slope), 
-                    x=max(plotdata_Stab$Xvariable, na.rm = TRUE), 
-                    y=rep(c(tyG, tyA, tyBA, tyS),each=2), 
-                    size=5, hjust=1, vjust=rep(c(0.1,0.1,1.1,0.1),each=2)) + 
+                             x=max(plotdata_Stab$Xvariable, na.rm = TRUE), 
+                             y=rep(c(tyG, tyA, tyBA, tyS),each=2), 
+                             size=5, hjust=1, vjust=rep(c(0.1,0.1,1.1,0.1),each=2)) + 
           ggplot2::theme(strip.text = ggplot2::element_text(size=13), 
-                legend.title = ggplot2::element_text(size=13), 
-                legend.text = ggplot2::element_text(size=12), 
-                legend.key.size = grid::unit(0.8, 'cm'), 
-                axis.title = ggplot2::element_text(size=16)
+                         legend.title = ggplot2::element_text(size=13), 
+                         legend.text = ggplot2::element_text(size=12), 
+                         legend.key.size = grid::unit(0.8, 'cm'), 
+                         axis.title = ggplot2::element_text(size=16)
           ) + 
           ggplot2::guides(linetype = ggplot2::guide_legend(keywidth = 2.5)) 
       } 
@@ -1491,7 +1518,7 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
                                   ggplot2::aes(x=Xvariable, y=Stability)) + 
         ggplot2::geom_point(size=2.7) + 
         ggplot2::geom_line(ggplot2::aes(x=Xvariable, y=pred, linetype = sign), 
-                  linewidth=1.2, color="black") + 
+                           linewidth=1.2, color="black") + 
         ggplot2::scale_linetype_manual(values=c("solid","dashed"), drop = FALSE) + 
         ggplot2::facet_grid(type~Order_q, scales = "free_y") + 
         ggplot2::labs(linetype="") + 
@@ -1500,14 +1527,14 @@ ggiSTAY_analysis <- function(output, x_variable, by_group=NULL, model="LMM"){
         ggplot2::theme_bw() + 
         ggplot2::geom_text(data=slope_text_Stab, 
                            ggplot2::aes(x = -Inf, y = -Inf, label = slope), 
-                  x = max(plotdata_Stab$Xvariable, na.rm = TRUE), 
-                  y = rep(c(tyG, tyA, tyBA, tyS),each=2), 
-                  size=5, hjust=1, vjust=rep(c(0.1,0.1,1.1,0.1),each=2)) + 
+                           x = max(plotdata_Stab$Xvariable, na.rm = TRUE), 
+                           y = rep(c(tyG, tyA, tyBA, tyS),each=2), 
+                           size=5, hjust=1, vjust=rep(c(0.1,0.1,1.1,0.1),each=2)) + 
         ggplot2::theme(strip.text = ggplot2::element_text(size=13), 
-              legend.title = ggplot2::element_text(size=13), 
-              legend.text = ggplot2::element_text(size=12), 
-              legend.key.size = grid::unit(0.8, 'cm'), 
-              axis.title = ggplot2::element_text(size=16)) + 
+                       legend.title = ggplot2::element_text(size=13), 
+                       legend.text = ggplot2::element_text(size=12), 
+                       legend.key.size = grid::unit(0.8, 'cm'), 
+                       axis.title = ggplot2::element_text(size=16)) + 
         ggplot2::guides(linetype = ggplot2::guide_legend(keywidth = 2.5)) 
     }
     
